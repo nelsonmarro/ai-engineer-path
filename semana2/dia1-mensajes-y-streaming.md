@@ -12,6 +12,8 @@
 
 **Qué hacer:** crea `semana2/playground` con `uv`, igual que la semana pasada. Copia tus clientes `OllamaClient` y `GeminiClient` (o toda la carpeta `app/llm/`) de `fastapi-llm-template` para reutilizarlos.
 
+> **¿Aún no tienes `fastapi-llm-template` en GitHub?** Parte de las funciones de `semana1/playground/comparar.py` y conviértelas aquí en dos clases con un método `async chat(messages) -> ChatResult` (pasos 1 y 2 del día 5 de la semana 1). La plantilla completa la necesitas el día 5 de esta semana: si te falta, termínala antes de ese día.
+
 **Noción:** esta semana vas a **ampliar** la interfaz `LLMClient`. Hazlo aquí primero; lo que funcione lo subirás a la plantilla el día 5.
 
 **Listo cuando:** un script de una línea llama a `chat()` de cada cliente y responde.
