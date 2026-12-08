@@ -1,0 +1,2 @@
+TODO 1.3 — Escribe aquí el system prompt del mentor técnico que responde en máximo 3 frases.
+(Borra estas líneas y deja solo tu prompt.)

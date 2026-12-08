@@ -1,0 +1,2 @@
+TODO 1.3 — Escribe aquí el system prompt del tutor que NUNCA da la respuesta, solo hace preguntas.
+(Borra estas líneas y deja solo tu prompt.)

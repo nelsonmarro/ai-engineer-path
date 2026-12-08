@@ -1,0 +1,2 @@
+TODO 4.3 — v2: separar datos de instrucciones con <factura>…</factura> (capítulo 4)
+Parte de la versión anterior y cambia SOLO una cosa. Usa {texto} donde va la factura.

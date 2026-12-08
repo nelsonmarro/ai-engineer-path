@@ -12,7 +12,7 @@
 
 ## Ejercicio 3.1 — Una herramienta, una vuelta (25 min)
 
-**Qué hacer:** `herramientas.py` con una función `fecha_actual() -> str` que devuelve la fecha y hora de hoy. Declárala como herramienta para Gemini y pregunta: “¿Qué día de la semana es hoy?”. Imprime cada paso:
+**Qué hacer:** en `dia3_herramientas.py`, `fecha_actual` ya está escrita y declarada como ejemplo. Completa el bucle en `resolver()` y pregunta: “¿Qué día de la semana es hoy?”. Imprime cada paso:
 
 ```
 → usuario: ¿Qué día de la semana es hoy?
@@ -36,11 +36,11 @@
 
 ## Ejercicio 3.2 — El bucle (30 min)
 
-**Qué hacer:** añade dos herramientas más:
+**Qué hacer:** las funciones de Python de estas dos herramientas ya están escritas (incluida una `calcular` segura). Te toca **declararlas** en `DECLARACIONES`:
 - `calcular(expresion: str) -> str`: evalúa operaciones aritméticas simples.
 - `convertir_moneda(monto: float, de: str, a: str) -> str`: usa una **tabla fija** de tasas que inventes (USD, EUR, MXN).
 
-Convierte el script en un **bucle**: mientras el modelo pida herramientas, ejecútalas y devuelve los resultados; cuando responda con texto, termina. Pon un **máximo de 5 vueltas**. Pregunta:
+Asegúrate de que `resolver()` es un **bucle**: mientras el modelo pida herramientas, ejecútalas y devuelve los resultados; cuando responda con texto, termina. Pon un **máximo de 5 vueltas**. Pregunta:
 
 > “Si compro 3 libros de 45,90 € y pago en dólares, ¿cuánto pago y qué día es hoy?”
 
@@ -60,7 +60,7 @@ Convierte el script en un **bucle**: mientras el modelo pida herramientas, ejec�
 
 ## Ejercicio 3.3 — Herramientas que fallan (20 min)
 
-**Qué hacer:** haz que `convertir_moneda` lance un error si la moneda no está en la tabla. Pregunta por yenes (JPY). Prueba dos versiones:
+**Qué hacer:** `convertir_moneda` ya lanza un error si la moneda no está en la tabla. Pregunta por yenes (JPY). Prueba dos versiones (completa `ejecutar()` y usa el flag `--capturar-errores`):
 1. Dejas que la excepción tumbe el programa.
 2. Capturas el error y se lo devuelves al modelo como resultado de la herramienta: `{"error": "Moneda JPY no soportada. Monedas disponibles: USD, EUR, MXN"}`.
 
@@ -72,7 +72,7 @@ Convierte el script en un **bucle**: mientras el modelo pida herramientas, ejec�
 
 ## Ejercicio 3.4 — Tool use como salida estructurada (15 min)
 
-**Qué hacer:** declara una herramienta `registrar_factura` cuyos parámetros sean el esquema de `Factura`. Obliga al modelo a llamarla (modo de llamada forzada / *any*) con el texto del caso 3. Los argumentos que manda **son** tu factura.
+**Qué hacer:** `registrar_factura` ya está declarada en `extraer_con_herramienta()` con el esquema de `Factura`. Obliga al modelo a llamarla (modo de llamada forzada / *any*) con el texto del caso 3. Los argumentos que manda **son** tu factura.
 
 **Noción:** es un truco que verás en el curso: cuando un proveedor no tiene salida estructurada (o no soporta tu esquema), forzar una herramienta te da el mismo resultado. Saber dos formas de llegar al mismo objeto te da margen al cambiar de proveedor.
 

@@ -15,7 +15,11 @@
 - `uv run python -m evals.correr` imprime el reporte con los 15 casos
 - Tests sin red
 
-## Estructura sugerida
+## Código de partida
+
+La carpeta [`semana2/extractor-estructurado/`](extractor-estructurado/README.md) trae hechos el endpoint, el reporte de evals y el cliente falso de los tests; tú escribes `extraer`, `formatear_errores`, `comparar` y el cuerpo de los tests. Su README explica cómo añadirla al repo creado desde la plantilla.
+
+## Estructura final
 
 ```
 extractor-estructurado/

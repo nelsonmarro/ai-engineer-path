@@ -34,10 +34,17 @@ semana2/
 ├── dia5-entregable-extractor.md
 ├── datos/
 │   └── facturas.jsonl            ← 10 casos con resultado esperado (días 2, 4 y 5)
-└── playground/                   ← lo creas tú el día 1: scripts de los días 1–4
+├── playground/                   ← código de partida de los días 1–4
+└── extractor-estructurado/       ← código de partida del día 5
 ```
 
-El entregable del día 5 (`extractor-estructurado`) va en **su propio repositorio**, creado desde tu plantilla `fastapi-llm-template` con el botón *Use this template* de GitHub.
+**El código de partida ya trae hecho todo lo que no es el tema del día:** configuración, clientes base de Ollama y Gemini, carga de datos, argumentos de línea de comandos, tablas, guardado de resultados, el endpoint de FastAPI y los dobles de prueba. Lo que te toca está marcado con `TODO <número de ejercicio>` y lanza `NotImplementedError` hasta que lo escribas. El mapa completo está en [playground/README.md](playground/README.md).
+
+```bash
+grep -rn "TODO" playground extractor-estructurado    # lo que te falta
+```
+
+El entregable del día 5 (`extractor-estructurado`) va en **su propio repositorio**, creado desde tu plantilla `fastapi-llm-template` con el botón *Use this template* de GitHub. La carpeta de aquí trae los archivos que le añades: [instrucciones](extractor-estructurado/README.md).
 
 ## El dato de práctica: `facturas.jsonl`
 
@@ -58,9 +65,9 @@ Cada línea es `{"id", "texto", "esperado"}`. `texto` es lo que le das al modelo
 
 ## Checklist
 
-- [ ] Día 1 — `chat.py` con historial y streaming + experimento de JSON a mano en el diario
+- [ ] Día 1 — `dia1_chat.py` con historial y streaming + experimento de JSON a mano en el diario
 - [ ] Día 2 — `chat_structured` funcionando en los dos proveedores + `evaluar.py` imprime un %
-- [ ] Día 3 — `herramientas.py` resuelve una pregunta que necesita 2 llamadas a herramientas
+- [ ] Día 3 — `dia3_herramientas.py` resuelve una pregunta que necesita 2 llamadas a herramientas
 - [ ] Día 4 — tabla de 6 versiones del prompt con % y tokens en el diario
 - [ ] Día 5 — `extractor-estructurado` en GitHub: tests en verde, 15 casos, reporte de aciertos
 - [ ] Fin de semana — evaluación final aprobada → **certificado** en `../certificados/`

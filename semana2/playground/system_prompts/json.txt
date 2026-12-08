@@ -1,0 +1,3 @@
+TODO 1.3 — Escribe aquí el system prompt del asistente que responde siempre en JSON
+con {"respuesta": ..., "confianza": 0-1}.
+(Borra estas líneas y deja solo tu prompt.)

@@ -1,0 +1,2 @@
+TODO 4.2 — v1: claro y directo + rol (capítulos 2 y 3)
+Parte de la versión anterior y cambia SOLO una cosa. Usa {texto} donde va la factura.

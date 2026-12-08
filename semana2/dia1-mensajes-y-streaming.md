@@ -10,19 +10,26 @@
 
 ## Ejercicio 1.1 — Playground de la semana (5 min)
 
-**Qué hacer:** crea `semana2/playground` con `uv`, igual que la semana pasada. Copia tus clientes `OllamaClient` y `GeminiClient` (o toda la carpeta `app/llm/`) de `fastapi-llm-template` para reutilizarlos.
+**Qué hacer:** el playground ya existe con el código de partida. Prepáralo y comprueba que los dos modelos responden:
 
-> **¿Aún no tienes `fastapi-llm-template` en GitHub?** Parte de las funciones de `semana1/playground/comparar.py` y conviértelas aquí en dos clases con un método `async chat(messages) -> ChatResult` (pasos 1 y 2 del día 5 de la semana 1). La plantilla completa la necesitas el día 5 de esta semana: si te falta, termínala antes de ese día.
+```bash
+cd semana2/playground
+cp .env.example .env        # pon tu GEMINI_API_KEY y revisa los nombres de modelo
+uv sync
+uv run dia1_hola.py
+```
 
-**Noción:** esta semana vas a **ampliar** la interfaz `LLMClient`. Hazlo aquí primero; lo que funcione lo subirás a la plantilla el día 5.
+Luego lee [playground/README.md](playground/README.md) (qué está hecho y qué te toca) y `llm/base.py`.
 
-**Listo cuando:** un script de una línea llama a `chat()` de cada cliente y responde.
+**Noción:** `llm/` trae `OllamaClient` y `GeminiClient` con `chat()` ya escrito: es tu código de la semana 1, pasado a async y detrás de la interfaz `LLMClient`. Esta semana vas a **ampliar** esa interfaz con `chat_stream` y `chat_structured`. El día 5 subirás todo a `fastapi-llm-template`, así que si la plantilla aún no está en GitHub, termínala antes de ese día.
+
+**Listo cuando:** `dia1_hola.py` imprime ✓ para Ollama y para Gemini.
 
 ---
 
-## Ejercicio 1.2 — `chat.py`: conversación con historial (20 min)
+## Ejercicio 1.2 — `dia1_chat.py`: conversación con historial (20 min)
 
-**Qué hacer:** un chat de terminal que repite: lee lo que escribes, se lo manda al modelo, imprime la respuesta. Escribe `salir` para terminar. Prueba: dile tu nombre en el primer turno y pregúntaselo en el tercero.
+**Qué hacer:** completa `turno()` en `dia1_chat.py` (el bucle del chat ya está hecho). El chat repite: lee lo que escribes, se lo manda al modelo, imprime la respuesta. Escribe `salir` para terminar. Prueba: dile tu nombre en el primer turno y pregúntaselo en el tercero.
 
 **Noción:** el modelo **no recuerda nada entre llamadas**. La "memoria" de una conversación es una lista de mensajes que **tú** guardas y reenvías completa en cada turno, con los roles alternando `user` / `assistant`. Consecuencia directa: cada turno cuesta más tokens que el anterior.
 
@@ -37,7 +44,7 @@ Una lista `historial: list[Message]`. En cada vuelta: añade el mensaje del usua
 
 ## Ejercicio 1.3 — Tres personalidades (15 min)
 
-**Qué hacer:** añade a `chat.py` un argumento `--system` que reciba un archivo de texto. Escribe 3 system prompts para la **misma** pregunta (“¿Debería aprender Rust?”):
+**Qué hacer:** `dia1_chat.py` ya acepta `--system <archivo>`. Escribe en `system_prompts/` (`mentor.txt`, `tutor.txt`, `json.txt`) 3 system prompts para la **misma** pregunta (“¿Debería aprender Rust?”):
 1. Un mentor técnico que responde en máximo 3 frases.
 2. Un tutor que **nunca** da la respuesta, solo hace preguntas.
 3. Un asistente que responde siempre en JSON con `{"respuesta": ..., "confianza": 0-1}`.
@@ -55,7 +62,7 @@ En Ollama el system prompt es un mensaje más con `role: "system"` al inicio de 
 
 ## Ejercicio 1.4 — Streaming (20 min)
 
-**Qué hacer:** añade a tu `LLMClient` un método `chat_stream(messages)` que sea un **generador asíncrono** de fragmentos de texto. Úsalo en `chat.py` para imprimir la respuesta según llega. Mide dos tiempos:
+**Qué hacer:** completa `chat_stream` en `llm/ollama.py` y `llm/gemini.py` (un **generador asíncrono** de fragmentos de texto) y `turno_stream()` en `dia1_chat.py`. Pruébalo con `uv run dia1_chat.py --stream`. Mide dos tiempos:
 - **TTFT** (*time to first token*): desde que envías hasta que llega el primer fragmento.
 - **Tiempo total.**
 
@@ -75,7 +82,7 @@ En Ollama el system prompt es un mensaje más con `role: "system"` al inicio de 
 
 ## Ejercicio 1.5 — JSON “a mano” (25 min)
 
-**Qué hacer:** `json_a_mano.py`. Toma los textos de `../datos/facturas.jsonl` (solo el campo `texto`) y pídele al modelo, **solo con el prompt**, que devuelva un JSON con `emisor`, `fecha` y `total`. Ejecútalo con los 10 textos en los dos proveedores y cuenta:
+**Qué hacer:** escribe el `PROMPT` de `dia1_json_a_mano.py` (la carga de casos, la clasificación de fallos y el conteo ya están). El script toma los textos de `../datos/facturas.jsonl` (solo el campo `texto`) y pídele al modelo, **solo con el prompt**, que devuelva un JSON con `emisor`, `fecha` y `total`. Ejecútalo con los 10 textos en los dos proveedores y cuenta:
 - cuántas respuestas se parsean con `json.loads` a la primera,
 - cuántas traen texto extra (“Aquí tienes el JSON:”), bloques de markdown (` ```json `) o claves con otro nombre.
 
@@ -92,7 +99,7 @@ Lee el archivo línea a línea con `json.loads` como el día 3 de la semana pasa
 
 ## Ejercicio 1.6 *(extra)* — ¿Cuánto cuesta la memoria?
 
-Haz 10 turnos con `chat.py` y grafica (o solo imprime) `tokens_in` por turno. ¿Crece lineal? ¿Qué harías si la conversación tuviera 200 turnos? Busca qué es *context window* y piensa dos estrategias.
+Haz 10 turnos con `dia1_chat.py` y grafica (o solo imprime) `tokens_in` por turno. ¿Crece lineal? ¿Qué harías si la conversación tuviera 200 turnos? Busca qué es *context window* y piensa dos estrategias.
 
 ---
 

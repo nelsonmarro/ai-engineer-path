@@ -1,0 +1,2 @@
+TODO 4.5 — v4: pensar paso a paso: añade el campo razonamiento al esquema (capítulo 6)
+Parte de la versión anterior y cambia SOLO una cosa. Usa {texto} donde va la factura.

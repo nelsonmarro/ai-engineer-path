@@ -19,10 +19,7 @@ Vas a escribir **seis versiones** del prompt del extractor, en archivos separado
 
 **Regla:** cambia **una sola cosa** por versión. Si cambias tres, no sabrás cuál funcionó.
 
-<details><summary>Pista para preparar el terreno (10 min)</summary>
-
-Haz que `evaluar.py` acepte `--prompt prompts/v3.txt` y que el texto de la factura se inserte en el prompt con un marcador (p. ej. `{texto}`). Así cada versión es solo un archivo de texto, y las corridas guardadas en `resultados/` llevan el nombre de la versión.
-</details>
+**Ya preparado:** `prompts/v0.txt` está escrito y `v1`–`v5` son archivos con su `TODO`. `evaluar.py` acepta `--prompt prompts/v3.txt` (y `--schema FacturaConRazonamiento` para v4); el texto de la factura entra donde pongas `{texto}`. Para la última columna de la tabla: `uv run dia4_comparar_corridas.py --ultimas 2`.
 
 ---
 

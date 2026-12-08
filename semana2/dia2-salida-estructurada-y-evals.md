@@ -12,7 +12,7 @@
 
 ## Ejercicio 2.1 — El modelo `Factura` (20 min)
 
-**Qué hacer:** en `playground/schemas.py` define con Pydantic el objeto que quieres sacar de cada texto. Mira **un** caso de `facturas.jsonl` para ver los campos: `es_factura`, `emisor`, `identificacion_fiscal`, `numero`, `fecha`, `moneda`, `items` (cada uno con `descripcion`, `cantidad`, `precio_unitario`), `descuento`, `subtotal`, `impuesto`, `total`.
+**Qué hacer:** en `playground/schemas.py` ya están los campos y sus tipos. Te toca completar con Pydantic el objeto que quieres sacar de cada texto. Mira **un** caso de `facturas.jsonl` para ver los campos: `es_factura`, `emisor`, `identificacion_fiscal`, `numero`, `fecha`, `moneda`, `items` (cada uno con `descripcion`, `cantidad`, `precio_unitario`), `descuento`, `subtotal`, `impuesto`, `total`.
 
 Añade **validaciones de negocio**:
 - Si `es_factura` es `true`, `emisor`, `fecha` y `total` son obligatorios.
@@ -30,13 +30,13 @@ Añade **validaciones de negocio**:
 - `Field(description="Fecha de emisión, no de vencimiento")` — las trampas del dataset se defienden aquí.
 </details>
 
-**Listo cuando:** `Factura.model_validate(caso["esperado"])` pasa para los 10 casos, y si cambias a mano un total, falla con un mensaje claro.
+**Listo cuando:** `uv run dia2_validar_esperados.py` dice `Esperados válidos: 10/10` y `Mutaciones detectadas: 4/4`.
 
 ---
 
 ## Ejercicio 2.2 — Salida estructurada en Gemini (20 min)
 
-**Qué hacer:** pide a Gemini la factura del caso 1 pasándole el **JSON Schema** de `Factura` en la configuración, y valida la respuesta con `Factura.model_validate_json(...)`.
+**Qué hacer:** completa `chat_structured` en `llm/gemini.py`: pasa el **JSON Schema** del esquema en la configuración. La validación de la respuesta ya está hecha (`validar_respuesta`). Pruébalo con `uv run dia2_probar_estructurado.py --proveedor gemini --caso 1`.
 
 **Noción:** con salida estructurada, el proveedor **restringe la generación** para que solo salgan tokens que respetan el esquema. Ya no “pides por favor” como en 1.5: el JSON sale siempre bien formado. Pero cada proveedor soporta **un subconjunto** de JSON Schema; lo que no soporta lo ignora o lo rechaza.
 
@@ -52,7 +52,7 @@ Añade **validaciones de negocio**:
 
 ## Ejercicio 2.3 — Lo mismo en Ollama (15 min)
 
-**Qué hacer:** repite 2.2 con Ollama usando el parámetro `format`.
+**Qué hacer:** completa `chat_structured` en `llm/ollama.py` usando el parámetro `format`. Pruébalo con `--proveedor ollama`.
 
 **Noción:** misma idea, otra API. Fíjate en que un modelo local de 3–4B parámetros puede devolver JSON perfecto con **datos** equivocados: el formato está garantizado; la inteligencia, no.
 
@@ -65,15 +65,15 @@ En `/api/chat`, `"format"` acepta el JSON Schema completo (no solo la palabra `"
 
 ---
 
-## Ejercicio 2.4 — `chat_structured` en tu interfaz (15 min)
+## Ejercicio 2.4 — `chat_structured` en tu interfaz (5 min de lectura)
 
-**Qué hacer:** añade a `LLMClient` un método genérico:
+**Qué hacer:** la interfaz ya está declarada en `llm/base.py`. Léela y entiende el método genérico:
 
 ```python
 async def chat_structured(self, messages: list[Message], schema: type[T]) -> StructuredResult[T]: ...
 ```
 
-donde `StructuredResult` trae el objeto ya validado **más** los tokens y la latencia, como `ChatResult`. Impleméntalo en los dos clientes.
+donde `StructuredResult` trae el objeto ya validado **más** los tokens y la latencia, como `ChatResult`. Tus implementaciones son las de 2.2 y 2.3. Fíjate en `RespuestaInvalida`: lleva dentro el JSON crudo y el error, porque el día 5 los necesitarás.
 
 **Noción:** el resto de tu código pide “dame una `Factura`” sin saber cómo lo resuelve cada proveedor. Es la misma inversión de dependencias del día 5, ahora con genéricos.
 
@@ -88,7 +88,7 @@ donde `StructuredResult` trae el objeto ya validado **más** los tokens y la lat
 
 ## Ejercicio 2.5 — `evaluar.py`: tu primer evaluador (30 min)
 
-**Qué hacer:** script que recorre los 10 casos, llama a `chat_structured`, compara campo a campo con `esperado` y al final imprime:
+**Qué hacer:** completa la función `comparar` de `evaluar.py`. Lo demás ya está hecho: el script recorre los 10 casos, llama a `chat_structured`, compara campo a campo con `esperado` y al final imprime:
 
 ```
 caso | válido | campos ok / campos totales | errores

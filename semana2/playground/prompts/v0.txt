@@ -1,0 +1,1 @@
+Extrae los datos de esta factura: {texto}
