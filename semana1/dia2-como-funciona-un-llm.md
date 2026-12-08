@@ -4,6 +4,21 @@
 
 **Tiempo:** ~2 h
 
+## Código de partida
+
+En `playground/` ya están `tokens.py`, `temperatura.py`, `alucinacion.py` y `comun.py`. Todo lo que no es el tema del ejercicio está hecho: los textos, los clientes, el manejo de errores, los conteos y las tablas. Lo tuyo está marcado con `TODO 2.x` y lanza `NotImplementedError` hasta que lo escribas.
+
+```bash
+cd semana1/playground
+grep -n "TODO" tokens.py temperatura.py alucinacion.py
+```
+
+| Script | Tu parte |
+|---|---|
+| `tokens.py` | `contar_tokens_gemini` y `contar_tokens_ollama` |
+| `temperatura.py` | `completar`: enviar el prompt con una temperatura |
+| `alucinacion.py` | La 3.ª pregunta, el `SYSTEM_PROMPT` y cómo pasar el system prompt en cada API |
+
 ---
 
 ## Ejercicio 2.0 — Curso oficial (50 min)
@@ -21,7 +36,7 @@
 
 ## Ejercicio 2.1 — ¿Cuánto cuesta cada idioma? (25 min)
 
-**Qué hacer:** `tokens.py`. Para cada uno de estos textos, cuenta los tokens con Gemini y con Ollama:
+**Qué hacer:** completa las dos funciones de conteo de `tokens.py` (los textos ya están puestos). El script cuenta los tokens de cada texto con Gemini y con Ollama:
 
 1. Un párrafo en español (~50 palabras)
 2. El mismo párrafo traducido al inglés
@@ -30,7 +45,7 @@
 5. Una frase con emojis
 6. Un número largo: `3.14159265358979323846`
 
-Imprime una tabla con palabras, caracteres y tokens de cada uno, y la proporción **tokens / palabra**.
+Y ya imprime una tabla con palabras, caracteres y tokens de cada uno, y la proporción **tokens / palabra**.
 
 **Noción:** los tokenizers se entrenan con datos donde predomina el inglés, así que el inglés suele salir más "barato". Como las APIs cobran por token y la ventana de contexto se mide en tokens, esto afecta tu costo y lo que cabe en un prompt.
 
@@ -45,7 +60,7 @@ Gemini tiene un método para **contar tokens sin generar**: búscalo en `client.
 
 ## Ejercicio 2.2 — La temperatura en números (25 min)
 
-**Qué hacer:** `temperatura.py`. Con Ollama, completa la frase *"Describe en una sola palabra el color del cielo al atardecer:"* **10 veces** para cada temperatura: `0`, `0.7` y `1.5`. Para cada una, imprime:
+**Qué hacer:** completa `completar()` en `temperatura.py`. El script, con Ollama, completa la frase *"Describe en una sola palabra el color del cielo al atardecer:"* **10 veces** para cada temperatura: `0`, `0.7` y `1.5`. Para cada una imprime:
 - cuántas respuestas **distintas** salieron
 - la respuesta más frecuente y cuántas veces apareció
 
@@ -62,12 +77,12 @@ La temperatura va en `"options": {"temperature": ...}` del cuerpo de `/api/chat`
 
 ## Ejercicio 2.3 — Provocar una alucinación (20 min)
 
-**Qué hacer:** `alucinacion.py`. Haz a los dos modelos 3 preguntas que **no pueden** saber, por ejemplo:
+**Qué hacer:** completa los `TODO` de `alucinacion.py`. El script hace a los dos modelos 3 preguntas que **no pueden** saber, por ejemplo:
 - un premio inventado ("¿Quién ganó el Premio Ortega de Ingeniería de Software en 2019?")
 - un paper que no existe
 - un dato de tu empresa
 
-Corre cada pregunta **dos veces**: sin instrucciones y con un *system prompt* que diga que, si no tiene la información, responda exactamente `NO_SE`. Imprime cuántas veces inventó en cada modo.
+Corre cada pregunta **dos veces**: sin instrucciones y con un *system prompt* que diga que, si no tiene la información, responda exactamente `NO_SE`. Al final imprime cuántas veces dijo `NO_SE` en cada modo.
 
 **Noción:** el modelo no "busca" la respuesta, **genera texto plausible**. Si la pregunta suena a algo que tendría respuesta, produce una que suena bien. Una instrucción explícita reduce el problema pero no lo elimina. Darle el contexto correcto (lo que hará el RAG en el mes 2) lo reduce mucho más.
 
