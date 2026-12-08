@@ -82,6 +82,8 @@ Si te atrasas, **recorta video, nunca el entregable**.
 
 **Credencial:** certificado *Building with the Claude API* (Claude Academy).
 
+**Guía día por día:** [semana2/](semana2/README.md)
+
 - [ ] **Días 1–3 — Curso.** [Claude Academy](https://academy.claude.com) → *Building with the Claude API*. Es el curso más largo del mes: resérvale las tres sesiones. Temas: mensajes, system prompts, salida estructurada, tool use, streaming, evaluación de prompts.
 - [ ] **En paralelo:** repite cada ejercicio contra Gemini usando su [documentación oficial](https://ai.google.dev/gemini-api/docs) (structured output y function calling).
 - [ ] **Día 4 — Prompts.** [Tutorial interactivo de prompt engineering de Anthropic](https://github.com/anthropics/prompt-eng-interactive-tutorial), capítulos 1–6.
