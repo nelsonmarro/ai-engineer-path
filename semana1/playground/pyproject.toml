@@ -1,0 +1,12 @@
+[project]
+name = "playground"
+version = "0.1.0"
+description = "basicos de uv y conexion con ollama y gemini api"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "google-genai>=3.6.1",
+    "httpx>=0.28.1",
+    "python-dotenv>=1.2.4",
+    "truststore>=0.10.5",
+]
