@@ -1,3 +1,11 @@
+"""Día 1 — Comparar Ollama y Gemini. Día 3 (ejercicio 3.2): con tipos y costo.
+
+Uso:  uv run comparar.py
+
+Día 3 — Hecho: `medir()` devuelve una `Medicion` y la tabla tiene la columna de costo.
+Tuyo:  que `preguntar_ollama` y `preguntar_gemini` devuelvan un `ResultadoLLM` (TODO 3.2).
+"""
+
 import statistics
 import sys
 import time
@@ -6,6 +14,8 @@ import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
+
+from modelos import Medicion, ResultadoLLM
 
 load_dotenv()
 
@@ -23,6 +33,7 @@ PREGUNTAS = [
 ]
 
 
+# TODO 3.2 — Cambia el tipo de retorno de `dict` a `ResultadoLLM`.
 def preguntar_ollama(
     http: httpx.Client, pregunta: str, modelo: str = OLLAMA_MODEL
 ) -> dict:
@@ -47,6 +58,7 @@ def preguntar_ollama(
     latencia_ms = (time.perf_counter() - inicio) * 1000
 
     datos = r.json()
+    # TODO 3.2 — Devuelve un ResultadoLLM(...) en lugar de este dict. Mismos datos, con nombre.
     return {
         "pregunta": pregunta,
         "modelo": modelo,
@@ -60,6 +72,7 @@ def preguntar_ollama(
     }
 
 
+# TODO 3.2 — Cambia el tipo de retorno de `dict` a `ResultadoLLM`.
 def preguntar_gemini(
     client: genai.Client, pregunta: str, modelo: str = GEMINI_MODEL
 ) -> dict:
@@ -75,6 +88,7 @@ def preguntar_gemini(
     latencia_ms = (time.perf_counter() - inicio) * 1000
 
     usage = response.usage_metadata
+    # TODO 3.2 — Devuelve un ResultadoLLM(...) en lugar de este dict.
     return {
         "pregunta": pregunta,
         "modelo": modelo,
@@ -85,22 +99,21 @@ def preguntar_gemini(
     }
 
 
-def medir(funcion, *args, repeticiones: int = REPETICIONES, pausa_s: float = 0) -> dict:
-    """Llama a `funcion` varias veces y resume las latencias."""
-    resultados = []
+def medir(funcion, *args, repeticiones: int = REPETICIONES, pausa_s: float = 0) -> Medicion:
+    """Llama a `funcion` varias veces y resume las latencias. (Hecho.)"""
+    resultados: list[ResultadoLLM] = []
     for i in range(repeticiones):
         if i > 0 and pausa_s:
             time.sleep(pausa_s)  # fuera de la medición: no afecta a la latencia
         resultados.append(funcion(*args))
 
-    latencias = [r["latencia_ms"] for r in resultados]
-    fila = resultados[-1]  # texto y tokens de la última llamada
-    fila["latencia_ms"] = statistics.median(latencias)
-    fila["min_ms"] = min(latencias)
-    fila["max_ms"] = max(latencias)
-    tokens = fila["tokens_out"] or 1  # evita dividir entre 0
-    fila["ms_por_token"] = fila["latencia_ms"] / tokens
-    return fila
+    latencias = [r.latencia_ms for r in resultados]
+    return Medicion(
+        resultado=resultados[-1],  # texto y tokens de la última llamada
+        mediana_ms=statistics.median(latencias),
+        min_ms=min(latencias),
+        max_ms=max(latencias),
+    )
 
 
 def resumen_texto(texto: str | None, limite: int = 60) -> str:
@@ -111,36 +124,43 @@ def resumen_texto(texto: str | None, limite: int = 60) -> str:
     return una_linea[: limite - 1] + "…"
 
 
-def imprimir_tabla(filas: list[dict]) -> None:
+def imprimir_tabla(filas: list[Medicion]) -> None:
+    """(Hecho.) La columna `costo_usd` usa tu `costo_usd` de modelos.py."""
     encabezado = (
         f"{'pregunta':<25} | {'modelo':<28} | {'tok_in':>6} | {'tok_out':>7} | "
-        f"{'mediana_ms':>10} | {'min':>6} | {'max':>6} | {'ms/tok':>6} | respuesta"
+        f"{'mediana_ms':>10} | {'min':>6} | {'max':>6} | {'ms/tok':>6} | {'costo_usd':>10} | respuesta"
     )
     print(encabezado)
-    print("-" * 150)
+    print("-" * 163)
 
-    for fila in filas:
+    for m in filas:
+        r = m.resultado
         print(
-            f"{resumen_texto(fila['pregunta'], 25):<25} | "
-            f"{fila['modelo']:<28} | "
-            f"{fila['tokens_in']:>6} | "
-            f"{fila['tokens_out']:>7} | "
-            f"{fila['latencia_ms']:>10.0f} | "
-            f"{fila['min_ms']:>6.0f} | "
-            f"{fila['max_ms']:>6.0f} | "
-            f"{fila['ms_por_token']:>6.1f} | "
-            f"{resumen_texto(fila['texto'], 40)}"
+            f"{resumen_texto(r.pregunta, 25):<25} | "
+            f"{r.modelo:<28} | "
+            f"{r.tokens_in:>6} | "
+            f"{r.tokens_out:>7} | "
+            f"{m.mediana_ms:>10.0f} | "
+            f"{m.min_ms:>6.0f} | "
+            f"{m.max_ms:>6.0f} | "
+            f"{m.ms_por_token:>6.1f} | "
+            f"{m.costo_usd:>10.6f} | "
+            f"{resumen_texto(r.texto, 40)}"
         )
+
+    total = sum(m.costo_usd for m in filas)
+    print(f"\nCosto de esta tabla (una llamada por fila): {total:.6f} USD")
+    print(f"Proyección a 10.000 llamadas como estas: {total / len(filas) * 10_000:.2f} USD")
 
 
 def main() -> None:
     client = genai.Client()
-    filas: list[dict] = []
+    filas: list[Medicion] = []
 
     with httpx.Client(base_url=OLLAMA_BASE_URL, timeout=120) as http:
         print("Calentando (estas llamadas no cuentan)...")
         calentamiento = preguntar_ollama(http, "Responde solo: ok")
-        print(f"  Ollama cargó el modelo en {calentamiento['carga_ms']:.0f} ms")
+        print(f"  Ollama cargó el modelo en {calentamiento.carga_ms:.0f} ms")
         preguntar_gemini(client, "Responde solo: ok")
 
         for pregunta in PREGUNTAS:

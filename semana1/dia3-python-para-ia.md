@@ -4,6 +4,22 @@
 
 **Tiempo:** ~2 h
 
+## Código de partida
+
+En `playground/` ya está hecho todo lo que no es el tema del día: argumentos, clientes, cronómetro, pausas para Gemini, tablas y la columna de costo de `comparar.py`. Lo tuyo está marcado con `TODO 3.x` y lanza `NotImplementedError` hasta que lo escribas.
+
+| Archivo | Tu parte |
+|---|---|
+| `analizar.py` | `leer_lineas`, `motivo_invalido`, `resumir_por_modelo` |
+| `modelos.py` | La dataclass `ResultadoLLM` y `costo_usd` (los precios y `Medicion` ya están) |
+| `comparar.py` | Que `preguntar_ollama` y `preguntar_gemini` devuelvan `ResultadoLLM` en vez de `dict` |
+| `paralelo.py` | Las dos llamadas asíncronas, `secuencial` y `en_paralelo` |
+
+```bash
+cd semana1/playground
+grep -n "TODO" analizar.py modelos.py comparar.py paralelo.py
+```
+
 ---
 
 ## Ejercicio 3.0 — Curso oficial (50 min)
@@ -18,7 +34,7 @@
 
 ## Ejercicio 3.1 — Analizar un log (25 min)
 
-**Qué hacer:** `analizar.py` lee `../datos/respuestas.jsonl` (un registro de llamadas a modelos, una por línea) y muestra **por modelo**:
+**Qué hacer:** completa las tres funciones de `analizar.py`. El script lee `../datos/respuestas.jsonl` (un registro de llamadas a modelos, una por línea) y muestra **por modelo**:
 - número de llamadas
 - latencia media y la más alta
 - tokens de salida totales
@@ -39,7 +55,7 @@ Usa solo la librería estándar (sin pandas). Las líneas que no puedas leer, s�
 
 ## Ejercicio 3.2 — Tipar el resultado (20 min)
 
-**Qué hacer:** en `modelos.py`:
+**Qué hacer:** en `modelos.py` y `comparar.py` (la columna de costo y `medir()` ya están adaptados):
 1. Una `@dataclass` llamada `ResultadoLLM` con los campos que devolvían tus funciones del día 1 (texto, modelo, tokens de entrada y salida, latencia).
 2. Una función `costo_usd(resultado, precio_entrada_por_millon, precio_salida_por_millon) -> float`.
 3. Cambia `comparar.py` del día 1 para que use `ResultadoLLM` en vez de diccionarios e imprima una columna con el costo estimado (inventa precios para Gemini, p. ej. 0,30 y 2,50 USD por millón; Ollama cuesta 0).
@@ -57,11 +73,11 @@ Usa solo la librería estándar (sin pandas). Las líneas que no puedas leer, s�
 
 ## Ejercicio 3.3 — Llamadas en paralelo (25 min)
 
-**Qué hacer:** `paralelo.py` manda **5 preguntas** a Gemini de dos formas y mide el tiempo total de cada una:
+**Qué hacer:** completa los cuatro `TODO` de `paralelo.py`. El script manda **5 preguntas** a Gemini de dos formas y mide el tiempo total de cada una:
 1. Secuencial: una detrás de otra.
 2. En paralelo con `asyncio`.
 
-Repite con Ollama. Imprime los 4 tiempos.
+Hace lo mismo con Ollama e imprime los 4 tiempos.
 
 **Noción:** una llamada a un LLM es casi todo **espera de red**. Con `async`, mientras una espera, las demás avanzan. Es el patrón de cualquier backend con IA (y equivale al `Task.WhenAll` de C# o a goroutines en Go). Con Ollama puede que no ganes nada: un servidor local con una sola GPU/CPU a veces atiende de a una petición. Descubrir eso midiendo es parte del ejercicio.
 
